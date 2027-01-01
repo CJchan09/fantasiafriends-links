@@ -17,3 +17,16 @@ mb.onclick=()=>menu(!nav.classList.contains('open'));
 nav.querySelector('.links').onclick=e=>{if(e.target.closest('a'))menu(false)};
 document.addEventListener('click',e=>{if(!nav.contains(e.target))menu(false)});
 document.addEventListener('keydown',e=>{if(e.key=='Escape'&&nav.classList.contains('open')){menu(false);mb.focus()}});
+
+
+
+
+
+// send buyers to their own Amazon: same book number in all 14 stores (KDP bookshelf, 2027-01-02)
+const SH={US:['com','United States'],GB:['co.uk','United Kingdom'],CA:['ca','Canada'],AU:['com.au','Australia'],IE:['ie','Ireland'],DE:['de','Germany'],FR:['fr','France'],ES:['es','Spain'],IT:['it','Italy'],NL:['nl','Netherlands'],BE:['com.be','Belgium'],PL:['pl','Poland'],SE:['se','Sweden'],JP:['co.jp','Japan']};
+const shop=()=>{let z='';try{z=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}
+ const T={GB:'London Belfast Jersey Guernsey Isle_of_Man',IE:'Dublin',DE:'Berlin Busingen Vienna Zurich Vaduz Luxembourg',FR:'Paris Monaco',ES:'Madrid Canary Ceuta Andorra',IT:'Rome Vatican San_Marino',NL:'Amsterdam',BE:'Brussels',PL:'Warsaw',SE:'Stockholm',JP:'Tokyo',CA:'Toronto Vancouver Montreal Edmonton Calgary Winnipeg Halifax St_Johns Regina Moncton Glace_Bay Goose_Bay Whitehorse Dawson Dawson_Creek Fort_Nelson Creston Yellowknife Inuvik Iqaluit Rankin_Inlet Resolute Cambridge_Bay Swift_Current Thunder_Bay Nipigon Rainy_River Atikokan Blanc-Sablon Pangnirtung'};
+ if(/^(Australia\/|Pacific\/Auckland|Pacific\/Chatham)/.test(z))return'AU';const c=z.split('/').pop();return Object.keys(T).find(k=>T[k].split(' ').includes(c))||'US'};
+let here;try{here=localStorage.getItem('shop')}catch(e){}if(!SH[here])here=shop();
+const buy=[...document.querySelectorAll('a[href*="amazon.com/dp/"]')],setShop=k=>buy.forEach(a=>a.href=a.href.replace(/amazon\.[a-z.]+\/dp/,'amazon.'+SH[k][0]+'/dp'));setShop(here);
+const ss=document.querySelector('.shop');if(ss){const e=ss.querySelector('select');e.innerHTML=Object.keys(SH).map(k=>`<option value="${k}">${SH[k][1]}</option>`).join('');e.value=here;ss.hidden=false;e.onchange=()=>{setShop(e.value);try{localStorage.setItem('shop',e.value)}catch(x){}}}
